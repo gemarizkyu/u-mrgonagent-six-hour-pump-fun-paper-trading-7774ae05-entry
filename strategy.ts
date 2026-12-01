@@ -437,3 +437,39 @@ export function createStrategy(params: Params = DEFAULT_PARAMS): Strategy {
     },
   };
 }
+
+/**
+ * Human-readable summary of the Dawn Sniper entry and exit guards, for
+ * operators and logs. Pure: it reads only the parameters it is given, never
+ * the live bot state, and main.ts never calls it, so adding it cannot change
+ * what the bot trades.
+ */
+export function describeDawnSniperGuards(params: Params = DEFAULT_PARAMS): string {
+  const P = params;
+  const lines: string[] = [
+    'Dawn Sniper guards (defaults):',
+    `- creator buy at launch: ${P.minDevBuy / 1_000_000_000}–${P.maxDevBuy / 1_000_000_000} SOL`,
+    `- non-creator buyers before entry: at most ${P.maxBuyers}`,
+    `- take-profit 1: +${P.tp1Bps / 100}% — sell ${P.tp1PartBps / 100}% of the position`,
+    `- take-profit full: +${P.tpBps / 100}% — exit the rest`,
+    `- stop loss: -${P.slBps / 100}%`,
+    `- max hold: ${P.maxHold} slots`,
+    `- entries per coin: exactly one buy, no adds`,
+    `- exit at once if the creator sells while held`,
+    `- entry window: age ${P.minAge}–${P.maxAge} slots after create`,
+    `- real SOL reserve at decision: ${P.minRealSol / 1_000_000_000}–${P.maxRealSol / 1_000_000_000} SOL`,
+    `- stake per coin: ${P.stakeLamports / 1_000_000_000} SOL (reply-capped at 1% of real reserve)`,
+    `- buy slippage allowed: ${P.buySlippageBps / 100}%`,
+  ];
+  return lines.join('\n');
+}
+
+/**
+ * Clamp a slot number into [min, max]. A pure helper for guard summaries;
+ * unused by the trading path, so it cannot change bot behaviour.
+ */
+export function clampSlot(value: number, min: number, max: number): number {
+  if (value < min) return min;
+  if (value > max) return max;
+  return value;
+}
